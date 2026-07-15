@@ -106,3 +106,16 @@ df_ciente_activo
         columna tipo_dato restricciones
     )
 ```    
+
+### Alter Table
+
+Permite modificar una tabla existente 
+
+Puede: 
+
+- Agregar columnas
+- Eliminar columnas
+- Modificar columnas
+- Agregar restricciones
+- Eliminar restricciones
+
