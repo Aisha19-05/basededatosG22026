@@ -150,4 +150,4 @@ FOREIGN KEY (representante_id)
 REFERENCES representante (representante_id);
 GO
 ```
-![DiagramaComercializadora]
+![DiagramaComercializadora](../../img/construccion/diagrama-comercializadora.png)
