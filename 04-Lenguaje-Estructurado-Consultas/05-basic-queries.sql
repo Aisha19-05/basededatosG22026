@@ -131,7 +131,7 @@ SELECT
 	e.nombre,
 	e.apellido_paterno,
 	CONCAT(e.nombre, ' ', e.apellido_paterno, ' ', e.apellido_materno) AS nombre_completo,
-	YEAR(e.fecha_ingreso) AS a�o_ingreso,
+	YEAR(e.fecha_ingreso) AS año_ingreso,
 	MONTH(e.fecha_ingreso) AS mes_ingreso,
 	DAY(e.fecha_ingreso) AS dia_ingreso,
 	e.fecha_ingreso,
@@ -186,3 +186,74 @@ FROM clientes AS c;
 SELECT DISTINCT descuento
 FROM detalle_ventas
 ORDER BY descuento DESC;
+
+SELECT DISTINCT descuento
+FROM detalle_ventas
+ORDER BY descuento DESC;
+
+-- DISTINCT CON MAS DE UN CAMPO
+-- CUANDO EL DISTINCT SE UTILIZA CON VARIAS CLOUNMAS SE EVALUA LA CONVINACION COMPLETA
+
+SELECT 
+	id_cliente,
+	id_empleado
+FROM ventas
+ORDER BY 1 DESC, 2 DESC;
+GO
+
+SELECT DISTINCT
+	id_cliente,
+	id_empleado
+FROM ventas
+ORDER BY 1 DESC, 2 DESC;
+GO
+
+-- USO TOP
+-- LIMITA LA CANTIDAD DE FILAS DEVUELTAS POR UNA CONSULTA
+
+SELECT TOP (5)
+	id_producto,
+	codigo,
+	nombre,
+	precio
+FROM productos;
+
+SELECT TOP (5)
+	id_producto,
+	codigo,
+	nombre,
+	precio
+FROM productos
+ORDER BY precio DESC;
+
+SELECT TOP (10)
+	nombre
+FROM clientes;
+
+-- TOP CON EXCEPCIONES CALCULADAS
+
+SELECT TOP (5)
+	codigo,
+	nombre,
+	precio,
+	existencia,
+	(precio * existencia) AS valor_inventario
+FROM productos;
+
+-- TOP CON PORCENTAJE
+
+--SQL SERVER PERMITE LIMITAR EL RESULTADO MEDIANTE UN PORCENTAJE
+
+SELECT TOP (10) PERCENT
+	codigo,
+	nombre,
+	precio,
+	existencia,
+	(precio * existencia) AS valor_inventario
+FROM productos;
+
+-- COMBINAR DISTINCT CON EL TOP
+
+SELECT DISTINCT TOP (3)
+	descuento
+FROM detalle_ventas;
