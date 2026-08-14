@@ -1,0 +1,587 @@
+/*================================================================================
+Tema: Filtrado de registros con WHERE
+
+Archivo: 06-filtrado-where.sql
+
+Descripcion: En este tema se filtraran registros mediante condiciones,
+comparaciones, operadores logicos y busqueda por patrones 
+
+================================================================================*/
+
+-- SELECIONAR COLUMNAS Y FILTRAR FILAS
+
+SELECT
+	codigo,
+	nombre,
+	precio
+FROM productos;
+
+-- mostrar los productos mayor a 40
+
+SELECT
+	codigo,
+	nombre,
+	precio
+FROM productos
+WHERE precio > 400;
+
+-- Mostrar el producto cuyo precio es exactamente $200
+
+SELECT
+	p.codigo AS [Codigo],
+	p.nombre,
+	p.precio
+FROM productos AS p
+WHERE precio = 200;
+
+-- Seleccionar los datos del cliente 25
+
+SELECT
+	c.id_cliente,
+	c.nombre,
+	c.apellido_paterno,
+	c.correo
+FROM clientes AS c
+WHERE c.id_cliente = 25;
+
+-- Comparacion de cadenas de texto
+
+-- Los valores del texto deben escribirse entre comillas 
+-- simples
+
+-- Seleccionar todas las categorias, donde el 
+-- nombre sea Computo
+
+SELECT
+	c.id_categoria,
+	c.nombre
+FROM categorias AS c
+WHERE c.nombre = 'C�mputo';
+
+--Mostrar los datos de los empleados que no pertenezcan 
+-- al departamento 1 (numero de empleado, nombre, salario y 
+-- numero del departamento)
+
+-- ORDEN DE EJECUCION
+
+/*================================================================================
+	
+	FROM/JOIN
+	WHERE
+	GROUP BY
+	HAVING
+	SELECT
+	DISTINCT
+	ORDER BY
+	TOP
+
+
+================================================================================*/
+
+
+-- ORDEN DE ESCRITURA
+
+/*================================================================================
+	
+	SELECT / TOP
+	FROM / JOIN
+	WHERE
+	GROUP BY
+	HAVING
+	ORDER BY
+	
+================================================================================*/
+
+
+SELECT
+	e.id_empleado,
+	e.nombre,
+	e.salario,
+	e.id_departamento
+FROM empleados AS e
+WHERE e.id_departamento <> 1;
+GO
+
+SELECT
+	e.id_empleado,
+	e.nombre,
+	e.salario,
+	e.id_departamento
+FROM empleados AS e
+WHERE e.id_departamento > 1;
+GO
+
+
+-- Seleccionar los productos cuyo precio sea superior a 450,
+-- codigo, nombre, precio, existencia, utilizar alias de columnas
+-- y de tabla
+
+SELECT
+	p.codigo [Codigo],
+	p.nombre AS [nombre],
+	p.precio,
+	p.existencia
+FROM productos AS p
+WHERE precio >= 450;
+
+
+SELECT
+	p.codigo [Codigo],
+	p.nombre AS [nombre],
+	p.precio,
+	p.existencia
+FROM productos AS p
+WHERE precio > 450;
+
+
+SELECT
+	p.codigo [Codigo],
+	p.nombre AS [nombre],
+	p.precio,
+	p.existencia
+FROM productos AS p
+WHERE precio < 450;
+
+
+SELECT
+	p.codigo [Codigo],
+	p.nombre AS [nombre],
+	p.precio,
+	p.existencia
+FROM productos AS p
+WHERE precio <= 450;
+
+
+SELECT
+	p.codigo [Codigo],
+	p.nombre AS [nombre],
+	p.precio,
+	p.existencia
+FROM productos AS p
+WHERE precio <> 450;
+
+-- FILTRAR FECHAS
+-- Las fechas deben escribirse entre comillas simples
+-- se recomienda utilizar el formato AAAA-MM-DD
+
+-- Selecionar todas las ventas realizadas el 24 de Diciembre de 2024,
+-- mostrar el numero de venta, fecha de venta, cliente al que se vendio,
+-- y el empleado que lo vendio
+
+SELECT
+	v.id_venta AS [Numero de venta],
+	v.fecha AS [Fecha venta],
+	v.id_cliente AS [Cliente],
+	v.id_empleado AS [Empleado]
+FROM ventas AS v
+WHERE fecha = '2025-12-24';
+
+SELECT
+	v.id_venta AS [Numero de venta],
+	v.fecha AS [Fecha venta],
+	c.nombre AS [Cliente],
+	v.id_empleado AS [Empleado]
+FROM ventas AS v
+INNER JOIN 
+clientes AS c
+ON v.id_cliente = c.id_cliente
+INNER JOIN
+empleados AS e
+ON v.id_empleado = e.id_empleado
+WHERE fecha = '2025-12-24';
+
+-- Seleccionar todas las ventas anteriores al 1 de febrero de 2025
+
+SELECT
+	v.id_venta AS numero_venta,
+	v.fecha AS [fecha de venta],
+	v.id_cliente cliente
+FROM ventas AS v
+WHERE v.fecha < '2025-02-01';
+GO
+
+-- SELECCIONAR TODAS LAS VENTAS DESDE EL 1 DE OCTUBRE DE 2025
+-- EN ADELANTE
+
+SELECT
+	v.id_venta AS numero_venta,
+	v.fecha AS [fecha de venta],
+	v.id_cliente cliente
+FROM ventas AS v
+WHERE v.fecha >= '2025-10-01';
+GO
+
+-- COMPARACIONES CON EXPRESIONES CALCULADAS
+
+-- SELECCIONAR LOSPRODUCTOS CUYO VALOR DEL INVENTARIO SEA MAYOR
+-- A $50000
+
+-- valor_inventario = precio * existencia
+
+-- NOTA: SQL SERVER no reconoce el valor del alias dentro del
+-- where en el mismo nivel de consulta, esto ocurre por el orden 
+-- logico en que SQL SERVER procesa las partes de una consulta
+
+SELECT
+	p.codigo,
+	p.nombre,
+	p.precio,
+	p.existencia,
+	(precio  * existencia) AS valor_inventario
+FROM productos AS p
+WHERE (precio  * existencia) > 50000
+ORDER BY valor_inventario DESC;
+GO
+
+SELECT
+	p.codigo,
+	p.nombre,
+	p.precio,
+	p.existencia,
+	(precio  * existencia) AS valor_inventario
+FROM productos AS p
+WHERE (precio  * existencia) > 50000
+ORDER BY (precio  * existencia) DESC;
+GO
+
+
+SELECT
+	p.codigo,
+	p.nombre,
+	p.precio,
+	p.existencia,
+	(precio  * existencia) AS valor_inventario
+FROM productos AS p
+WHERE (precio  * existencia) > 50000
+ORDER BY 5 DESC;
+GO
+
+SELECT
+	p.codigo,
+	p.nombre,
+	p.precio,
+	p.existencia,
+	(precio  * existencia) AS valor_inventario
+FROM productos AS p
+WHERE (precio  * existencia) > 50000
+ORDER BY p.precio;
+GO
+
+
+-- ORDEN DE EJECUCION
+
+/* Consultas con Operadores Logicos (NOT, AND, OR)*/
+
+--OPERADOR LOGICO AND
+
+-- ORDEN DE EJECUCION
+
+/*
+	condicion 1 | condicion 2 | Resultado
+	TRUE			TRUE			TRUE
+	TRUE			FALSE			FALSE
+	FALSE			TRUE			FALSE
+	FALSE			FALSE			FALSE
+*/
+
+-- MOSTRAR LOS PRODUCTOS CON PRECIO ENTRE $200 Y $300 QUE ADEMAS
+-- TENGAN MENOS DE 50 UNIDADES
+
+SELECT
+	p.codigo,
+	p.nombre,
+	p.precio,
+	p.existencia
+FROM productos AS p
+WHERE p.precio >= 200.0
+	AND p.precio <= 300.0 
+	AND p.existencia < 50.0;
+GO
+
+-- SELECCIONAR LOS EMPLEADOS DEL DEPARTAMENTO 1 CUYO SALARIO SEA
+-- SUPERIOR A $25
+
+SELECT
+	e.id_empleado,
+	CONCAT(e.nombre, ' ', 
+	e.apellido_paterno, ' ', 
+	e.apellido_materno) AS [nombre_completo],
+	e.id_departamento AS departamento,
+	e.salario
+	FROM empleados AS e
+	WHERE e.id_departamento = 1
+		AND e.salario > 25.0;
+
+-- OPERADOR LOGICO OR
+
+/*================================================================================
+
+OR requiere que al menos una condicion sea verdadera
+
+/*
+	condicion 1 | condicion 2 | Resultado
+	TRUE			TRUE			TRUE
+	TRUE			FALSE			TRUE
+	FALSE			TRUE			TRUE
+	FALSE			FALSE			FALSE
+*/
+
+================================================================================*/
+
+-- SELECCIONAR LOS PRODUCTOS CON EXISTENCIA INFERIOR A 10 
+-- O SUPERIOR A 190
+
+SELECT TOP 15
+	p.codigo,
+	p.nombre,
+	p.precio,
+	p.existencia
+FROM productos AS p
+WHERE p.existencia < 10
+	OR p.precio > 190
+ORDER BY nombre DESC;
+
+-- OPERADOR LOGICO NOT
+
+/*================================================================================
+
+NOT NIEGA UNA CONDICION
+
+/*
+	condicion 1  | Resultado
+	TRUE			TRUE
+	FALSE			TRUE
+*/
+
+================================================================================*/
+
+-- SELECIONAR LOS PRODUCTOS NO SEA MAYOR A $400
+
+SELECT 
+	p.codigo,
+	p.nombre,
+	p.precio,
+	p.existencia
+FROM productos AS p
+WHERE NOT p.precio > 400;
+
+SELECT 
+	p.codigo,
+	p.nombre,
+	p.precio,
+	p.existencia
+FROM productos AS p
+WHERE NOT p.precio <= 400
+ORDER BY p.precio DESC;
+
+-- MOSTRAR LOS PRODUCTOS QUE NO SE ENCUENTREN DENTRO DEL
+-- RANGO DE $100 A $400
+
+SELECT 
+	p.codigo,
+	p.nombre,
+	p.precio,
+	p.existencia
+FROM productos AS p
+WHERE p.precio >= 100
+	AND p.precio <= 400
+ORDER BY p.precio DESC;
+
+
+
+-- MOSTRAR LOS EMPLEADOS DE LOS EMPLEADOS 1 O 2 QUE TENGAN
+-- SALARIO MAYOR A $25,000
+
+SELECT
+	e.id_empleado,
+    CONCAT(e.nombre, ' ' ,
+	e.apellido_paterno,
+	e.apellido_materno) AS [nombre_completo],
+	e.id_departamento AS departamento,
+	e.salario
+FROM empleados AS e
+WHERE
+	(e. id_departamento = 1
+	OR e. id_departamento = 2)
+	AND e.Salario>25000
+
+-- OPERADOR BETWEEN:
+-- PERIMITE COMPROBAR SI UN VALOR SE ENCUENTRA DENTRO DE UN RANGO INCLUSIVO,
+
+--SINTAXIS
+-- WHERE columna BETWEEN limite_inferior AND limite_superior;
+
+-- Mostrar empleados con salario entre $15,000 y $20,000
+
+SELECT
+	e.id_empleado,
+	e.nombre,
+	e.salario
+FROM empleados AS e
+WHERE e.salario BETWEEN 15000 AND 20000;
+
+SELECT
+	e.id_empleado,
+	e.nombre,
+	e.salario
+FROM empleados AS e
+WHERE e.salario>=15000
+AND e.salario <=20000;
+
+-- Seleccionar las ventas del primero de enero de 2025 al 
+-- 10 de enero de 2025
+
+SELECT
+	v.id_venta,
+	v.fecha,
+	FORMAT (v.fecha, 'MM') AS [Mes en Digito],
+	FORMAT(v.fecha, 'MMMM') AS [Nombre, Mes],
+	FORMAT (v.fecha, 'dd') AS [Dia en Digito],
+	FORMAT(v.fecha, 'dddd') AS [Nombre del Dia en Ingles],
+	UPPER (FORMAT(v.fecha, 'MMMM', 'es-ES')) AS [Nombre del Mes Español],
+	UPPER (FORMAT(v.fecha, 'dddd', 'es-ES')) AS [Nombre del Dia Español],
+	DATEPART(MONTH, v.fecha) AS [Mes del Año],
+	v.id_cliente
+FROM ventas AS v
+WHERE v.fecha BETWEEN '2025-01-01' AND '2025-01-10';
+
+-- Seleccionar los productos que no se encuentren en el rango de precios
+-- de $100 a $400
+
+SELECT
+	p.id_producto,
+	p.nombre,
+	p.precio
+FROM productos AS p
+WHERE precio NOT BETWEEN 100 AND 400;
+
+-- OPERADOR IN
+-- permite comparar una columna con una lista de valores
+-- Sintaxis : WHERE columna IN (valor_1, valor_2, valor_n);
+-- Equivale a varias condiciones OR conectadas
+
+-- Mostrar los productos pertenecientes a las categorias 1, 7 y 12
+
+SELECT
+	p.id_producto,
+	p.nombre,
+	p.precio,
+	p.id_categoria
+FROM productos AS p
+WHERE p.id_categoria IN (1,7,12);
+
+
+SELECT
+	p.id_producto,
+	p.nombre,
+	p.precio,
+	p.id_categoria
+FROM productos AS p
+WHERE p.id_categoria = 1
+OR
+p.id_categoria = 7
+OR
+p.id_categoria = 12;
+
+
+SELECT
+	p.id_producto,
+	p.nombre,
+	p.precio,
+	p.id_categoria
+FROM productos AS p
+WHERE p.id_categoria IN (1,7,12);
+
+
+-- SELECCIONAR TODOS LOS CLIENTES 1,10,25,50 Y 100
+
+SELECT
+	c.id_cliente,
+	c.nombre,
+	c.correo
+FROM clientes AS c
+WHERE c.id_cliente IN (1, 10, 25, 50, 100);
+
+-- SELEcionar los datos de los departamentos de ventas, TI o direccion
+SELECT 
+	d.id_departamento AS numero,
+	d.nombre AS nombre_departamento
+FROM departamentos AS d
+WHERE d.nombre IN ('Ventas', 'TI', 'Direccion');
+
+
+--Seleccionar todos los departamentos que no correspondan al departamento 1 o 2
+-- NOT IN
+SELECT 
+	d.id_departamento AS numero,
+	d.nombre AS nombre_departamento
+FROM departamentos AS d
+WHERE d.id_departamento NOT IN (1,2);
+
+SELECT 
+	d.id_departamento AS numero,
+	d.nombre AS nombre_departamento
+FROM departamentos AS d
+WHERE 
+	NOT (d.id_departamento = 1
+	OR 
+	d.id_departamento = 2);
+
+--PRECAUCION CONNOT IN Y NULL.
+--cuando una columna contiene NULL, una comparacion  con NOT IN puede comportarse
+--de manera diferente a lo esperado 
+
+--Seleccionar todos los empleados que no tengan jefe
+
+SELECT
+	e.id_empleado,
+	e.nombre,
+	e.salario,
+	e.id_jefe
+FROM empleados AS e
+WHERE id_jefe IS NOT NULL;
+
+
+SELECT
+	e.id_empleado,
+	e.nombre,
+	e.salario,
+	e.id_jefe
+FROM empleados AS e
+WHERE e.id_jefe NOT IN (1,2,3)
+	OR e.id_jefe IS NULL;
+
+
+SELECT
+	e.id_empleado,
+	e.nombre,
+	e.salario,
+	e.id_jefe
+FROM empleados AS e
+WHERE NOT(e.id_jefe = 1
+	OR e.id_jefe = 2
+	OR e.id_jefe = 3
+	OR e.id_jefe IS NOT NULL)
+
+-- OPERADOR LIKE  
+-- permite buscar patrones dentro de valores de texto 
+
+-- SINTAXIS 
+
+-- WHERE columna LIKE 'patron'
+
+--los patrones son:
+-- comodin		significado
+--    %				cero, uno varios caracteres
+--   _				Exactamente un caracter 
+--  [abc]			un caracter incluido en la lista 
+--  [a-f]			un caracter incluido  en el rango 
+--  [^abc]			un caracter no incluido en la lista
+
+-- Seleccionar los datos de los productos donde el codigo comience con 
+--P001
+
+SELECT 
+	*
+FROM productos
+WHERE codigo LIKE 'P001%'
